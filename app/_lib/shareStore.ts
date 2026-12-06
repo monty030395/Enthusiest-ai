@@ -79,15 +79,16 @@ export async function getShared(id: string): Promise<SharedPayload | null> {
   }
 }
 
-// Cron-driven cleanup so the "links expire" promise in the privacy policy
-// is actually true
-export async function purgeExpired(olderThanMs: number): Promise<number> {
+// Cron-driven cleanup so the "links expire" and "feedback is deleted after
+// 30 days" promises in the privacy policy are actually true. `prefix`
+// defaults to shared links; the cron also passes the feedback prefix.
+export async function purgeExpired(olderThanMs: number, prefix: string = PREFIX): Promise<number> {
   if (!hasBlob()) return 0;
   const cutoff = Date.now() - olderThanMs;
   let cursor: string | undefined;
   let removed = 0;
   do {
-    const page = await list({ prefix: PREFIX, cursor, limit: 1000 });
+    const page = await list({ prefix, cursor, limit: 1000 });
     const stale = page.blobs.filter((b) => new Date(b.uploadedAt).getTime() < cutoff);
     if (stale.length > 0) {
       await del(stale.map((b) => b.url));
