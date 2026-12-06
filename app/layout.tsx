@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Chakra_Petch, Saira, Share_Tech_Mono } from "next/font/google";
 import "./globals.css";
 import PwaInit from "./pwa-init";
+import SiteAnalytics from "./_components/SiteAnalytics";
 
 // Chakra Petch's squared-off forms read like gauge markings; Saira stays
 // readable for the long analysis text; Share Tech Mono is the LCD readout.
@@ -54,6 +55,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <PwaInit />
         {children}
+        <SiteAnalytics />
       </body>
     </html>
   );

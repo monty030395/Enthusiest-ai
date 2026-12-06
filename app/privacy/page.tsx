@@ -17,15 +17,15 @@ export default function PrivacyPage() {
 
         <div>
           <h1 className="font-display text-3xl font-extrabold text-ink tracking-tight">Privacy Policy</h1>
-          <p className="mt-2 font-mono text-ink-faint text-xs">Last updated July 2026</p>
+          <p className="mt-2 font-mono text-ink-faint text-xs">Last updated December 2026</p>
         </div>
 
         <section className="space-y-3">
           <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-glow-400">Data we collect</h2>
           <div className="h-px bg-line" />
           <p className="text-ink-muted text-sm leading-relaxed">
-            Motormind does not collect, store, or retain any personal data. We do not require an account,
-            login, or any identifying information to use the service.
+            Motormind doesn&apos;t need an account, login or any identifying information. We collect two
+            things, neither linked to you: optional feedback you choose to send, and anonymous visit counts.
           </p>
         </section>
 
@@ -36,7 +36,8 @@ export default function PrivacyPage() {
             Completed checks are saved to your device&apos;s local browser storage (your Garage) so you can
             revisit and compare them. They never leave your device — nothing is uploaded, synced, or visible
             to us. You can remove individual checks or clear the lot at any time from the Garage page, and
-            clearing your browser data removes them too.
+            clearing your browser data removes them too. The only exceptions are a check you choose to share
+            (see Shared links) and the car&apos;s make, model and year if you send feedback on it (see Feedback).
           </p>
         </section>
 
@@ -67,6 +68,20 @@ export default function PrivacyPage() {
         </section>
 
         <section className="space-y-3">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-glow-400">Feedback</h2>
+          <div className="h-px bg-line" />
+          <p className="text-ink-muted text-sm leading-relaxed">
+            If you use &ldquo;How did we do?&rdquo; under a check, we store your thumbs up or down, any comment
+            you type, whether it was a Roast Mode check, the car&apos;s make, model and year, and when you sent it
+            (plus which version of the app you were on). Nothing else —
+            not the listing, your screenshots, your IP address or anything that identifies you. Feedback is
+            deleted automatically 30 days after you send it. To help us read it, feedback text is sorted by an
+            AI model through OpenRouter, using only providers that don&apos;t keep the data. Please don&apos;t
+            include your name or contact details.
+          </p>
+        </section>
+
+        <section className="space-y-3">
           <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-glow-400">AI processing</h2>
           <div className="h-px bg-line" />
           <p className="text-ink-muted text-sm leading-relaxed">
@@ -80,6 +95,7 @@ export default function PrivacyPage() {
               OpenAI&apos;s privacy policy
             </a>
             . We do not send any personal information to OpenAI — only the listing content you provide.
+            Feedback text is processed as described under Feedback.
           </p>
         </section>
 
@@ -87,7 +103,8 @@ export default function PrivacyPage() {
           <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-glow-400">Cookies &amp; tracking</h2>
           <div className="h-px bg-line" />
           <p className="text-ink-muted text-sm leading-relaxed">
-            Motormind does not use cookies, analytics, or any third-party tracking tools.
+            Motormind doesn&apos;t use cookies or tracking. We count visits anonymously with Vercel Web
+            Analytics, which records page views and which site sent you, without cookies or personal data.
           </p>
         </section>
 

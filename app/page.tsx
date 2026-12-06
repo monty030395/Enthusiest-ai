@@ -14,6 +14,7 @@ import { Card, CheckProgress, StartButton, Tacho } from "./_components/ui";
 import Masthead from "./_components/Masthead";
 import ListingHowTo from "./_components/ListingHowTo";
 import AnalysisResults from "./_components/AnalysisResults";
+import FeedbackPrompt from "./_components/FeedbackPrompt";
 
 export default function Home() {
   const [inputMode, setInputMode] = useState<"text" | "images">("text");
@@ -451,6 +452,8 @@ export default function Home() {
         {result && !loading && (
           <div className="space-y-4">
             <AnalysisResults analysis={result} />
+
+            <FeedbackPrompt analysis={result} />
 
             <p className="font-mono text-xs text-ink-faint text-center">
               Saved to your <Link href="/garage" className="text-glow-400 hover:text-glow-300 transition-colors">Garage</Link> — on this device only.

@@ -7,9 +7,11 @@
     "prebuild": "node scripts/bump-sw-version.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/**/*.test.mjs\""
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.6.1",
     "next": "16.2.6",
     "oauth-1.0a": "^2.2.6",

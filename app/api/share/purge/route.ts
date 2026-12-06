@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SHARE_TTL_DAYS } from "../../../_lib/shared";
+import { FEEDBACK_PREFIX, FEEDBACK_TTL_DAYS } from "../../../_lib/feedback";
 import { purgeExpired, shareStoreConfigured } from "../../../_lib/shareStore";
 
-// Daily Vercel cron (see vercel.json). Deletes shared links past the TTL the
-// privacy policy promises — without this the promise would be a lie.
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Daily Vercel cron (see vercel.json). Deletes shared links and feedback past
+// the TTLs the privacy policy promises — without this the promises would be
+// a lie.
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
@@ -13,10 +17,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "No blob store configured." }, { status: 503 });
   }
   try {
-    const removed = await purgeExpired(SHARE_TTL_DAYS * 24 * 60 * 60 * 1000);
-    return NextResponse.json({ removed });
+    const removed = await purgeExpired(SHARE_TTL_DAYS * DAY_MS);
+    const feedbackRemoved = await purgeExpired(FEEDBACK_TTL_DAYS * DAY_MS, FEEDBACK_PREFIX);
+    return NextResponse.json({ removed, feedbackRemoved });
   } catch (err) {
-    console.error("Share purge error:", err);
+    console.error("Purge error:", err);
     return NextResponse.json({ error: "Purge failed." }, { status: 500 });
   }
 }
