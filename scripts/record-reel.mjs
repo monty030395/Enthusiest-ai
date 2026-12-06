@@ -13,12 +13,14 @@ import ffmpegPath from "ffmpeg-static";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scrollPlan } from "./reel/scroll.mjs";
+import { frameDurations } from "./reel/timing.mjs";
 
 const REELS_DIR = process.env.REELS_DIR ?? "C:\\Users\\monty\\Documents\\motormind-reels";
 const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const RESULT_TIMEOUT_MS = 90_000;
 const TYPE_DELAY_MS = 25; // ~40 chars/s
 const MAX_TYPED_CHARS = 240; // ~6 s of visible typing, then the rest goes in at once
+const WAIT_SEC = 3; // the ~35 s roast wait plays back in this long
 
 function fail(message) {
   console.error(`reel:record — ${message}`);
@@ -79,12 +81,13 @@ page.on("response", (res) => {
 });
 
 // Variable-frame-rate frames → constant 30 fps H.264, holding each frame
-// until the next one arrived (Chrome only sends frames when pixels change)
-async function stitch(frameList, endAt, outPath) {
+// until the next one arrived (Chrome only sends frames when pixels change).
+// The loading wait is squeezed to WAIT_SEC (see reel/timing.mjs).
+async function stitch(frameList, endAt, outPath, squeeze) {
+  const { durations } = frameDurations(frameList, endAt, squeeze);
   const lines = [];
   frameList.forEach((f, i) => {
-    const next = i + 1 < frameList.length ? frameList[i + 1].at : endAt;
-    lines.push(`file '${f.file.replace(/\\/g, "/")}'`, `duration ${Math.max(next - f.at, 0.001).toFixed(3)}`);
+    lines.push(`file '${f.file.replace(/\\/g, "/")}'`, `duration ${durations[i].toFixed(3)}`);
   });
   lines.push(`file '${frameList.at(-1).file.replace(/\\/g, "/")}'`);
   const listPath = join(videoDir, "frames.txt");
@@ -118,6 +121,7 @@ try {
   await page.waitForTimeout(600);
 
   await page.getByRole("button", { name: /start/i }).click();
+  const startedAt = Date.now() / 1000;
 
   const share = page.getByRole("button", { name: /share the verdict/i }).last();
   const deadline = Date.now() + RESULT_TIMEOUT_MS;
@@ -136,9 +140,14 @@ try {
     viewportHeight: window.innerHeight,
   }));
   const plan = scrollPlan({ startY, endY, viewportHeight });
-  for (const y of plan.steps) {
+  // Paced by the clock, not by summing waits: each scroll call has its own
+  // overhead, which would otherwise stretch a 60 s glide well past 70 s
+  const scrollStart = Date.now();
+  for (const [i, y] of plan.steps.entries()) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
-    await page.waitForTimeout(plan.stepMs);
+    const due = scrollStart + (i + 1) * plan.stepMs;
+    const wait = due - Date.now();
+    if (wait > 0) await page.waitForTimeout(wait);
   }
   await page.waitForTimeout(2000);
 
@@ -156,11 +165,14 @@ try {
   await browser.close();
 
   if (frames.length < 2) await abort("the screencast captured no frames.");
-  await stitch(frames, endAt, rawPath);
+  // Squeeze from 1 s after Start to 1 s before the result, so both moments stay visible
+  const squeeze = { from: startedAt + 1, to: resultsAt - 1, targetSec: WAIT_SEC };
+  const { map } = frameDurations(frames, endAt, squeeze);
+  await stitch(frames, endAt, rawPath, squeeze);
   await rm(videoDir, { recursive: true, force: true });
   // Times are relative to the first frame, i.e. the start of raw.mp4
-  const durationSec = Math.round((endAt - frames[0].at) * 10) / 10;
-  const resultsAtSec = resultsAt - frames[0].at;
+  const durationSec = Math.round((map(endAt) - map(frames[0].at)) * 10) / 10;
+  const resultsAtSec = map(resultsAt) - map(frames[0].at);
   await writeFile(join(dir, "result.json"), JSON.stringify(analysis, null, 2));
   await writeFile(
     join(dir, "timeline.json"),
