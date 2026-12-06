@@ -22,7 +22,17 @@ policy honest (nothing uploaded except a check you explicitly share).
 
 - ⬜ **Revoke a link from the Garage** — store created share ids (+ a revoke token) against the local check so you can pull a link before the 90 days is up. Today the only route is emailing to ask.
 - ⬜ **Brand fonts in the OG card** — the card currently renders in the default sans because Satori needs font files loaded explicitly; embedding Syne/JetBrains Mono would make previews fully on-brand.
-- ⬜ **Rate limiting on `/api/share`** — it's an unauthenticated write endpoint. Fine at current traffic, not fine if the app gets posted somewhere busy.
+- ✅ **Rate limiting on `/api/share`** — in code (`app/_lib/rateLimit.ts`), 10 per 10 min per salted-hash IP, per server instance. Not a WAF rule: Hobby allows one rate-limit rule per project and `/api/listing` has it. Shipped with feedback (below).
+
+## Feedback & analytics (marketing loop Phase 1) — 🔨 in review
+
+Design: [`docs/superpowers/specs/2026-12-06-marketing-feedback-loop-design.md`](docs/superpowers/specs/2026-12-06-marketing-feedback-loop-design.md) · Plan: [`docs/superpowers/plans/2026-12-06-feedback-and-analytics.md`](docs/superpowers/plans/2026-12-06-feedback-and-analytics.md)
+
+- "How did we do?" under fresh checks (hidden at `/?rec=1` for reel recordings) → `POST /api/feedback`, private Blob under `feedback/`, deleted 30 days after submission by the existing purge cron. Rate-limited 5 per 10 min.
+- `GET /api/feedback/export` for the StarNet Feedback Sorter, bearer `FEEDBACK_EXPORT_TOKEN` (unset = refuses).
+- Cookieless Vercel Web Analytics; privacy page rewritten to match.
+- Needs in Vercel: Analytics enabled, `FEEDBACK_EXPORT_TOKEN` and `RATE_LIMIT_SALT` env vars.
+- Unit tests: `npm test` (Node's built-in runner, `test/*.test.mjs`).
 
 ## Alternatives → Trade Me + share target — ✅ shipped ([PR #25](https://github.com/monty030395/Enthusiest-ai/pull/25), [#26](https://github.com/monty030395/Enthusiest-ai/pull/26))
 
