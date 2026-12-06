@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 // How to get a listing into the analyser, by where it's listed. Trade Me
 // and Facebook Marketplace links get fetched for you (see /api/listing);
 // copying the description is the fallback when a fetch fails.
@@ -10,8 +12,11 @@ const SOURCES: { name: string; steps: React.ReactNode[] }[] = [
         <span className="text-ink">Motormind</span>. We pull the listing and start the check.
       </>,
       <>
-        <span className="text-ink">iPhone or computer:</span> tap Share, then <span className="text-ink">Copy link</span>, and
-        paste it in the box above.
+        <span className="text-ink">iPhone:</span> add our Shortcut once, then tap <span className="text-ink">Share</span> and
+        pick <span className="text-ink">Check with Motormind</span>. Or tap Copy link and paste it in the box above.
+      </>,
+      <>
+        <span className="text-ink">Computer:</span> copy the link from the address bar and paste it in the box above.
       </>,
       <>
         If we can&apos;t pull it, we&apos;ll ask you to copy the listing&apos;s description in instead, or use screenshots.
@@ -47,8 +52,11 @@ export default function ListingHowTo() {
         ))}
       </ul>
       <p className="text-xs text-ink-faint leading-relaxed">
-        No Motormind in your Android share menu? Open motormind.nz in Chrome, tap ⋮ then{" "}
-        <span className="text-ink-muted">Add to Home screen</span> (or Install app). It shows up after that.
+        No Motormind in your share menu?{" "}
+        <Link href="/share" className="text-glow-400 hover:text-glow-300 underline underline-offset-2">
+          Set up sharing on your phone
+        </Link>
+        .
       </p>
       </div>
     </details>
