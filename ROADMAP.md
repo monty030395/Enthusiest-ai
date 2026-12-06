@@ -24,7 +24,16 @@ policy honest (nothing uploaded except a check you explicitly share).
 - ⬜ **Brand fonts in the OG card** — the card currently renders in the default sans because Satori needs font files loaded explicitly; embedding Syne/JetBrains Mono would make previews fully on-brand.
 - ✅ **Rate limiting on `/api/share`** — in code (`app/_lib/rateLimit.ts`), 10 per 10 min per salted-hash IP, per server instance. Not a WAF rule: Hobby allows one rate-limit rule per project and `/api/listing` has it. Shipped with feedback (below).
 
-## Feedback & analytics (marketing loop Phase 1) — 🔨 in review
+## Reel recording (marketing loop Phase 3) — 🔨 in review
+
+Plan: [`docs/superpowers/plans/2026-12-06-reel-recording.md`](docs/superpowers/plans/2026-12-06-reel-recording.md) · Agent: [`docs/agents/reel-producer.md`](docs/agents/reel-producer.md)
+
+- `npm run reel:record -- <slug>` films Roast Mode on an approved made-up listing (`REELS_DIR/<slug>/listing.txt`) in a 360×640 phone viewport at 3× → `raw.mp4` 1080×1920, with the ~35 s roast wait squeezed to 3 s. Needs `npm run build && npm run start`.
+- `npm run reel:finish -- <slug>` validates the Reel Producer's `captions.srt`, converts it to ASS on a real 1080×1920 canvas, and burns it in with a "Listing is fictional" tag → `video.mp4`.
+- One-time setup: `npx playwright install chromium`. `REELS_DIR` defaults to `C:\Users\monty\Documents\motormind-reels` (outside the repo).
+- First test reel: ~72 s, results on screen at ~15 s.
+
+## Feedback & analytics (marketing loop Phase 1) — ✅ shipped ([PR #76](https://github.com/monty030395/Enthusiest-ai/pull/76))
 
 Design: [`docs/superpowers/specs/2026-12-06-marketing-feedback-loop-design.md`](docs/superpowers/specs/2026-12-06-marketing-feedback-loop-design.md) · Plan: [`docs/superpowers/plans/2026-12-06-feedback-and-analytics.md`](docs/superpowers/plans/2026-12-06-feedback-and-analytics.md)
 
