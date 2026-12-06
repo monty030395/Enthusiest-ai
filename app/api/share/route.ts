@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseSharedPayload } from "../../_lib/shared";
 import { putShared, shareStoreConfigured } from "../../_lib/shareStore";
+import { createRateLimiter } from "../../_lib/rateLimit";
+import { clientKey } from "../../_lib/clientKey";
 
 // A check is ~8 KB and a tally ~16 KB; anything much bigger isn't ours
 const MAX_BYTES = 200_000;
+const limiter = createRateLimiter({ limit: 10, windowMs: 10 * 60 * 1000 });
 
 export async function POST(req: NextRequest) {
   if (!shareStoreConfigured()) {
@@ -12,6 +15,10 @@ export async function POST(req: NextRequest) {
       { error: "Link sharing isn't set up on this deployment yet." },
       { status: 503 }
     );
+  }
+
+  if (!limiter.allow(clientKey(req))) {
+    return NextResponse.json({ error: "Slow down — try again in a few minutes." }, { status: 429 });
   }
 
   const raw = await req.text();
