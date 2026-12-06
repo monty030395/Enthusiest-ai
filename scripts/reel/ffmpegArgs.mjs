@@ -24,7 +24,8 @@ export function finishArgs({ input, subs, output }) {
       `drawtext=fontfile='${FONT}'`,
       `text='${FICTIONAL_TAG}'`,
       "x=24",
-      "y=h-th-40",
+      // Above the bottom ~20% that Reels/TikTok cover with username, caption and buttons
+      "y=h-th-420",
       "fontsize=40",
       "fontcolor=white",
       "box=1",

@@ -45,3 +45,8 @@ test("leaves caption styling to the ASS file", () => {
   const args = finishArgs({ input: "in.mp4", subs: "C:\\reels\\a\\captions.ass", output: "out.mp4" });
   assert.ok(!args[args.indexOf("-vf") + 1].includes("force_style"));
 });
+
+test("keeps the fictional tag above the Reels/TikTok bottom overlay", () => {
+  const vf = finishArgs({ input: "in.mp4", subs: "a.ass", output: "out.mp4" })[3];
+  assert.ok(vf.includes("y=h-th-420"));
+});

@@ -7,13 +7,14 @@
 // See docs/agents/reel-producer.md for the whole reel workflow.
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
-import { readFile, writeFile, rm, mkdtemp } from "node:fs/promises";
+import { readFile, writeFile, rename, rm, mkdtemp } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import ffmpegPath from "ffmpeg-static";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { scrollPlan } from "./reel/scroll.mjs";
 import { frameDurations } from "./reel/timing.mjs";
+import { unsafeReelsDir } from "./reel/guards.mjs";
 
 const REELS_DIR = process.env.REELS_DIR ?? "C:\\Users\\monty\\Documents\\motormind-reels";
 const BASE_URL = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -35,6 +36,11 @@ if (!slug) fail("usage: npm run reel:record -- <slug> [--force]");
 const dir = join(REELS_DIR, slug);
 const listingPath = join(dir, "listing.txt");
 const rawPath = join(dir, "raw.mp4");
+// Built here first and only moved over raw.mp4 once everything succeeded,
+// so a failed --force re-record never destroys the previous good take
+const rawPartPath = join(dir, "raw.part.mp4");
+
+if (unsafeReelsDir(dir)) fail(`the reels folder path can't contain an apostrophe: ${dir}`);
 
 if (!existsSync(listingPath)) {
   fail(`no listing.txt in ${dir}. Approve the draft by renaming listing.draft.txt to listing.txt.`);
@@ -68,11 +74,12 @@ await context.addInitScript(() => {
 const page = await context.newPage();
 const frames = []; // { file, at } — at = seconds since epoch, from Chrome
 const cdp = await context.newCDPSession(page);
-cdp.on("Page.screencastFrame", async ({ data, metadata, sessionId }) => {
+const frameWrites = []; // awaited before stitching, so FFmpeg never reads a half-written frame
+cdp.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
   const file = join(videoDir, `f${String(frames.length).padStart(6, "0")}.jpg`);
   frames.push({ file, at: metadata.timestamp });
   cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
-  await writeFile(file, Buffer.from(data, "base64"));
+  frameWrites.push(writeFile(file, Buffer.from(data, "base64")));
 });
 await cdp.send("Page.startScreencast", { format: "jpeg", quality: 90, maxWidth: 1080, maxHeight: 1920 });
 let apiError = null;
@@ -107,6 +114,7 @@ async function abort(message) {
   await context.close().catch(() => {});
   await browser.close().catch(() => {});
   await rm(videoDir, { recursive: true, force: true });
+  await rm(rawPartPath, { force: true });
   fail(message);
 }
 
@@ -160,15 +168,16 @@ try {
 
   const endAt = Date.now() / 1000;
   await cdp.send("Page.stopScreencast");
-  await page.waitForTimeout(300); // let the last frame writes land
+  await page.waitForTimeout(300); // frames still in flight from Chrome
   await context.close();
   await browser.close();
+  await Promise.all(frameWrites);
 
   if (frames.length < 2) await abort("the screencast captured no frames.");
   // Squeeze from 1 s after Start to 1 s before the result, so both moments stay visible
   const squeeze = { from: startedAt + 1, to: resultsAt - 1, targetSec: WAIT_SEC };
   const { map } = frameDurations(frames, endAt, squeeze);
-  await stitch(frames, endAt, rawPath, squeeze);
+  await stitch(frames, endAt, rawPartPath, squeeze);
   await rm(videoDir, { recursive: true, force: true });
   // Times are relative to the first frame, i.e. the start of raw.mp4
   const durationSec = Math.round((map(endAt) - map(frames[0].at)) * 10) / 10;
@@ -178,6 +187,7 @@ try {
     join(dir, "timeline.json"),
     JSON.stringify({ resultsAtSec: Math.round(resultsAtSec * 10) / 10, durationSec }, null, 2),
   );
+  await rename(rawPartPath, rawPath);
 
   console.log(`reel:record — saved ${rawPath} (${durationSec}s, results at ${resultsAtSec.toFixed(1)}s)`);
 } catch (err) {

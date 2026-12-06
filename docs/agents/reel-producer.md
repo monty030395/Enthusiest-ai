@@ -27,7 +27,7 @@ Design: `docs/superpowers/specs/2026-12-06-marketing-feedback-loop-design.md` (P
 |---|---|---|
 | `listing.draft.txt` | Reel Producer | Proposed made-up listing |
 | `listing.txt` | Monty (rename = approval) | Input to `reel:record` |
-| `raw.mp4` | `reel:record` | Screen recording, 1080×1920, the roast wait already squeezed to ~3 s |
+| `raw.mp4` | `reel:record` | Screen recording, 1080×1920, the roast wait already squeezed to ~3 s (built as `raw.part.mp4`, renamed when done) |
 | `result.json` | `reel:record` | The analysis Motormind produced |
 | `timeline.json` | `reel:record` | `{ "resultsAtSec", "durationSec" }` — in `raw.mp4` time |
 | `captions.srt` | Reel Producer | Hook + on-screen captions |
@@ -63,6 +63,8 @@ Read `result.json` (Motormind's roast) and `timeline.json`.
 - One cue just after `resultsAtSec` reacting to the verdict, using the actual words in `result.json` (price verdict, the worst red flag, the funniest line).
 - 2–4 more cues spread across the scroll, each picking out a real line from the roast. **Never invent** a claim the roast didn't make.
 - Six cues at most. Each cue at most 2 lines of about 32 characters. Every cue ends before `durationSec`.
+- No `{ }` braces or backslashes in caption text.
+- If `raw.mp4` is re-recorded, the roast wording changes: rewrite `captions.srt` from the new `result.json` (`reel:finish` refuses captions older than the recording).
 
 **`instagram.txt`, `youtube.txt`, `tiktok.txt`** — one each:
 
