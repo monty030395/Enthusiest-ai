@@ -1,6 +1,7 @@
 // Builds the FFmpeg command that turns a raw reel recording into the
 // postable MP4: 1080x1920, captions burned in at the top, and the
 // "Listing is fictional" tag bottom-left for the whole video.
+// Caption styling lives in the ASS file (see ass.mjs), not here.
 
 export const FICTIONAL_TAG = "Listing is fictional";
 
@@ -13,17 +14,18 @@ export function escapeFilterPath(path) {
   return path.replace(/\\/g, "/").replace(/:/g, "\\:").replace(/'/g, "\\'");
 }
 
-export function finishArgs({ input, srt, output }) {
+/** @param {{ input: string, subs: string, output: string }} opts  subs = an .ass file */
+export function finishArgs({ input, subs, output }) {
   const filters = [
     "scale=1080:1920:force_original_aspect_ratio=decrease",
     "pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
-    `subtitles='${escapeFilterPath(srt)}':force_style='Fontsize=14,Alignment=8,MarginV=60'`,
+    `subtitles='${escapeFilterPath(subs)}'`,
     [
       `drawtext=fontfile='${FONT}'`,
       `text='${FICTIONAL_TAG}'`,
       "x=24",
       "y=h-th-40",
-      "fontsize=34",
+      "fontsize=40",
       "fontcolor=white",
       "box=1",
       "boxcolor=black@0.5",

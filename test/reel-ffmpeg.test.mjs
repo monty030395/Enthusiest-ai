@@ -16,7 +16,7 @@ test("escapes quotes", () => {
 test("finishArgs builds a 1080x1920 H.264 reel with captions and the fictional tag", () => {
   const args = finishArgs({
     input: "C:\\reels\\a\\raw.webm",
-    srt: "C:\\reels\\a\\captions.srt",
+    subs: "C:\\reels\\a\\captions.ass",
     output: "C:\\reels\\a\\video.part.mp4",
   });
   assert.equal(FICTIONAL_TAG, "Listing is fictional");
@@ -26,7 +26,7 @@ test("finishArgs builds a 1080x1920 H.264 reel with captions and the fictional t
 
   const vf = args[at("-vf") + 1];
   assert.ok(vf.includes("scale=1080:1920"));
-  assert.ok(vf.includes("subtitles='C\\:/reels/a/captions.srt'"));
+  assert.ok(vf.includes("subtitles='C\\:/reels/a/captions.ass'"));
   assert.ok(vf.includes("drawtext="));
   assert.ok(vf.includes("text='Listing is fictional'"));
   assert.ok(vf.indexOf("subtitles=") < vf.indexOf("drawtext="));
@@ -39,4 +39,9 @@ test("finishArgs builds a 1080x1920 H.264 reel with captions and the fictional t
   assert.ok(args.includes("-y"));
   assert.equal(args.at(-1), "C:\\reels\\a\\video.part.mp4");
   assert.ok(at("-i") < at("-vf") && at("-vf") < at("-c:v"));
+});
+
+test("leaves caption styling to the ASS file", () => {
+  const args = finishArgs({ input: "in.mp4", subs: "C:\\reels\\a\\captions.ass", output: "out.mp4" });
+  assert.ok(!args[args.indexOf("-vf") + 1].includes("force_style"));
 });
