@@ -36,7 +36,8 @@ export default function PrivacyPage() {
             Completed checks are saved to your device&apos;s local browser storage (your Garage) so you can
             revisit and compare them. They never leave your device — nothing is uploaded, synced, or visible
             to us. You can remove individual checks or clear the lot at any time from the Garage page, and
-            clearing your browser data removes them too.
+            clearing your browser data removes them too. The only exceptions are a check you choose to share
+            (see Shared links) and the car&apos;s make, model and year if you send feedback on it (see Feedback).
           </p>
         </section>
 
@@ -71,7 +72,8 @@ export default function PrivacyPage() {
           <div className="h-px bg-line" />
           <p className="text-ink-muted text-sm leading-relaxed">
             If you use &ldquo;How did we do?&rdquo; under a check, we store your thumbs up or down, any comment
-            you type, whether it was a Roast Mode check, and the car&apos;s make, model and year. Nothing else —
+            you type, whether it was a Roast Mode check, the car&apos;s make, model and year, and when you sent it
+            (plus which version of the app you were on). Nothing else —
             not the listing, your screenshots, your IP address or anything that identifies you. Feedback is
             deleted automatically 30 days after you send it. To help us read it, feedback text is sorted by an
             AI model through OpenRouter, using only providers that don&apos;t keep the data. Please don&apos;t
