@@ -39,7 +39,10 @@ export default function SharePage() {
                 items={[
                   <>Tap the button below, then <b className={b}>Add Shortcut</b>.</>,
                   <>On a listing in the Trade Me app, Facebook or Safari, tap <b className={b}>Share</b>.</>,
-                  <>Pick <b className={b}>Check with Motormind</b>. We pull the listing and start the check.</>,
+                  <>
+                    Scroll down past the row of app icons. <b className={b}>Check with Motormind</b> is in the list
+                    underneath. Tap it, and we pull the listing and start the check.
+                  </>,
                 ]}
               />
               <a
@@ -77,15 +80,16 @@ export default function SharePage() {
                     </code>
                   </>,
                   <>Add the action <b className={b}>Open URLs</b>. It opens the Text from the step before.</>,
-                  <>Done. On a listing, tap <b className={b}>Share</b> and pick <b className={b}>Check with Motormind</b>.</>,
+                  <>Done. On a listing, tap <b className={b}>Share</b>, scroll down past the app icons, and pick <b className={b}>Check with Motormind</b> from the list.</>,
                 ]}
               />
             </div>
           </details>
 
           <Note>
-            Can&apos;t see it in the Share menu? Scroll to the bottom of the menu, tap <b className={b}>Edit Actions</b>, and
-            add Check with Motormind to your favourites.
+            It won&apos;t be in the row of app icons with Messages and Mail. Shortcuts sit in the list below them. Want it
+            nearer the top? Scroll to the bottom of the menu, tap <b className={b}>Edit Actions</b>, and add Check with
+            Motormind to your favourites.
           </Note>
           <Note>
             The Shortcut opens Motormind in Safari, so checks you run this way are saved to Safari&apos;s Garage on this

@@ -102,7 +102,8 @@ export default function ShareSetupCard({ variant }: { variant: "top" | "after" }
       ) : (
         <p className="text-sm text-ink-muted leading-relaxed">
           Add the Motormind Shortcut once. Then tap <b className="text-ink font-semibold">Share</b> on any Trade Me or
-          Marketplace listing and pick <b className="text-ink font-semibold">Check with Motormind</b>.
+          Marketplace listing, scroll down past the app icons, and pick{" "}
+          <b className="text-ink font-semibold">Check with Motormind</b>.
         </p>
       )}
       {action}

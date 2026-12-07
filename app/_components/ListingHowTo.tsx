@@ -12,8 +12,8 @@ const SOURCES: { name: string; steps: React.ReactNode[] }[] = [
         <span className="text-ink">Motormind</span>. We pull the listing and start the check.
       </>,
       <>
-        <span className="text-ink">iPhone:</span> add our Shortcut once, then tap <span className="text-ink">Share</span> and
-        pick <span className="text-ink">Check with Motormind</span>. Or tap Copy link and paste it in the box above.
+        <span className="text-ink">iPhone:</span> add our Shortcut once, then tap <span className="text-ink">Share</span>,
+        scroll down past the app icons, and pick <span className="text-ink">Check with Motormind</span>. Or tap Copy link and paste it in the box above.
       </>,
       <>
         <span className="text-ink">Computer:</span> copy the link from the address bar and paste it in the box above.
