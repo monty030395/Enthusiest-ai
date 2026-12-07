@@ -22,8 +22,10 @@ export function beltClaim(listingText: string): "cambelt" | "timing belt" | null
   return null;
 }
 
+// Most buyers have never heard of the PPSR, so say what the check does
+// and where to do it, not just its name
 const MONEY_OWING =
-  "Is there any money owing on it? I'll run a PPSR check on the plate before paying, and if there is, I'll pay the finance company directly.";
+  "Is there any finance or money owing on the car? Check yourself before you pay: put the number plate into ppsr.govt.nz ($2.30). If a lender shows up, they can take the car back even after you've bought it.";
 
 export function addBuyerQuestions({
   questions,
