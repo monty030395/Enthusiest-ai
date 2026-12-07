@@ -23,7 +23,7 @@ test("no claim when the seller already mentions proof", () => {
 
 test("adds the receipt question when the belt is claimed done", () => {
   const out = addBuyerQuestions({ questions: ["Q1"], listingText: "Cambelt done, runs mint.", label: "Motivated Seller" });
-  assert.equal(out[0], "Can you send a photo of the receipt for the cambelt job? No receipt, treat it as not done.");
+  assert.equal(out[0], "Can you send a photo of the receipt for the cambelt?");
 });
 
 test("asks about money owing on a private sale, not an open dealer one", () => {
@@ -49,7 +49,7 @@ test("doesn't double up when the model already asked", () => {
 test("receipt question first, money owing second, then the model's own", () => {
   const out = addBuyerQuestions({ questions: ["A", "B"], listingText: "Timing belt done", label: "Weekend Warrior" });
   assert.equal(out.length, 4);
-  assert.match(out[0], /timing belt job/);
+  assert.match(out[0], /receipt for the timing belt\?$/);
   assert.match(out[1], /money owing/i);
   assert.deepEqual(out.slice(2), ["A", "B"]);
 });

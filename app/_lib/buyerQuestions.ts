@@ -22,10 +22,9 @@ export function beltClaim(listingText: string): "cambelt" | "timing belt" | null
   return null;
 }
 
-// Most buyers have never heard of the PPSR, so say what the check does
-// and where to do it, not just its name
-const MONEY_OWING =
-  "Is there any finance or money owing on the car? Check yourself before you pay: put the number plate into ppsr.govt.nz ($2.30). If a lender shows up, they can take the car back even after you've bought it.";
+// Questions get copied straight into a message to the seller, so they're
+// worded to the seller only: no advice to the buyer in them
+const MONEY_OWING = "Is there any finance or money owing on the car?";
 
 export function addBuyerQuestions({
   questions,
@@ -40,7 +39,7 @@ export function addBuyerQuestions({
   const extra: string[] = [];
   const belt = beltClaim(listingText);
   if (belt && !/receipt|invoice|proof/i.test(asked)) {
-    extra.push(`Can you send a photo of the receipt for the ${belt} job? No receipt, treat it as not done.`);
+    extra.push(`Can you send a photo of the receipt for the ${belt}?`);
   }
   if (label !== "Dealer / Trade Listing" && !/owing|PPSR|finance|security interest/i.test(asked)) {
     extra.push(MONEY_OWING);
