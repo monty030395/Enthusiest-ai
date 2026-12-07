@@ -31,14 +31,15 @@ const FUEL_LEVEL: Record<string, number> = {
   "Catastrophic Wallet Destruction": 0.04,
 };
 
-// What the fuel gauge says, in its own words. The full rating is a joke
-// that wraps on a half-width gauge; it stays on the Wallet Damage card
+// What the fuel gauge says, as a plain cost level. The full rating is a
+// joke that wraps on a half-width gauge; it stays on the Cost to own card.
+// Plain words, because "Steady drain" didn't say whether that was good.
 const FUEL_READOUT: Record<string, string> = {
-  "Sensible Purchase": "Sips fuel",
-  "Manageable Pain": "Steady drain",
-  "Emotionally Justified Disaster": "Heavy drain",
-  "Dangerous": "Near empty",
-  "Catastrophic Wallet Destruction": "Running on fumes",
+  "Sensible Purchase": "Low",
+  "Manageable Pain": "Moderate",
+  "Emotionally Justified Disaster": "High",
+  "Dangerous": "Very high",
+  "Catastrophic Wallet Destruction": "Extreme",
 };
 
 // The trip computer's headline: the price verdict as a short dash readout,
@@ -57,14 +58,16 @@ function tripReadout(assessment: string | undefined): string | null {
   return TRIP_READOUT[assessment] ?? assessment;
 }
 
-// What the temperature needle says, in the gauge's own words. The
-// Reliability Risk card uses the same words so the two read as one reading
-function tempState(score: number): string {
-  return score >= 8 ? "Running hot" : score >= 5 ? "Runs warm" : "Runs cool";
+// What the temperature needle says, as a plain risk level. The score is
+// how much pain to expect, so higher is worse; "Reliability 6 of 10" read
+// like a pass mark, so the number stays off the gauge. The Reliability
+// risk card uses the same words so the two read as one reading
+function riskState(score: number): string {
+  return score >= 8 ? "High risk" : score >= 5 ? "Some risk" : "Low risk";
 }
 
-function tempReadout(score: number): string {
-  return `${tempState(score)}: ${score} of 10`;
+function riskTheme(score: number) {
+  return score >= 8 ? V_RED : score >= 5 ? V_AMBER : V_GREEN;
 }
 
 function ModPotentialCard({ data }: { data: NonNullable<Analysis["modPotential"]> }) {
@@ -411,7 +414,7 @@ export default function AnalysisResults({
           );
         })()}
 
-        {/* Temperature (reliability) and fuel (wallet damage). Tap for the
+        {/* Temperature (reliability risk) and fuel (cost to own). Tap for the
             details further down */}
         {(result.ownershipPain || FUEL_LEVEL[result.worstFinancialDecision?.rating ?? ""] !== undefined) && (
           <div className="grid grid-cols-2 gap-3">
@@ -421,9 +424,13 @@ export default function AnalysisResults({
                 onClick={() => scrollTo(reliabilityRef)}
                 className="rounded-xl bg-dial ring-1 ring-line px-2.5 pt-2 pb-2.5 grid justify-items-center gap-0.5 text-center active:scale-[0.98] transition-transform"
               >
-                <span className="justify-self-start font-display text-xs font-semibold uppercase tracking-[0.08em] text-ink-faint">Reliability</span>
+                <span className="justify-self-start font-display text-xs font-semibold uppercase tracking-[0.08em] text-ink-faint">Reliability risk</span>
                 <HalfGauge level={result.ownershipPain.score / 10} left="C" right="H" danger="right" />
-                <span className="font-display text-xs font-semibold text-ink">{tempReadout(result.ownershipPain.score)}</span>
+                <span className="font-display text-sm font-semibold" style={{ color: riskTheme(result.ownershipPain.score).text }}>
+                  {riskState(result.ownershipPain.score)}
+                  <span className="sr-only">: {result.ownershipPain.score} out of 10, higher is worse</span>
+                </span>
+                <span className="text-[11px] text-ink-faint" aria-hidden="true">Cooler is better</span>
               </button>
             )}
             {result.worstFinancialDecision && FUEL_LEVEL[result.worstFinancialDecision.rating] !== undefined && (
@@ -432,12 +439,16 @@ export default function AnalysisResults({
                 onClick={() => scrollTo(walletRef)}
                 className="rounded-xl bg-dial ring-1 ring-line px-2.5 pt-2 pb-2.5 grid justify-items-center gap-0.5 text-center active:scale-[0.98] transition-transform"
               >
-                <span className="justify-self-start font-display text-xs font-semibold uppercase tracking-[0.08em] text-ink-faint">Wallet damage</span>
+                <span className="justify-self-start font-display text-xs font-semibold uppercase tracking-[0.08em] text-ink-faint">Cost to own</span>
                 <HalfGauge level={FUEL_LEVEL[result.worstFinancialDecision.rating]} left="E" right="F" danger="left" />
-                <span className="font-display text-xs font-semibold text-ink">
+                <span
+                  className="font-display text-sm font-semibold"
+                  style={{ color: (VERDICT_THEME_MAP[result.worstFinancialDecision.rating] ?? V_NEUTRAL).text }}
+                >
                   {FUEL_READOUT[result.worstFinancialDecision.rating] ?? result.worstFinancialDecision.rating}
                   <span className="sr-only">: {result.worstFinancialDecision.rating}</span>
                 </span>
+                <span className="text-[11px] text-ink-faint" aria-hidden="true">Fuller is better</span>
               </button>
             )}
           </div>
@@ -657,12 +668,12 @@ export default function AnalysisResults({
         {(result.ownershipPain || result.worstFinancialDecision) && (
           <Card className="p-6 space-y-5">
             {result.ownershipPain && (() => {
-              const t = result.ownershipPain.score >= 8 ? V_RED : result.ownershipPain.score >= 5 ? V_AMBER : V_GREEN;
+              const t = riskTheme(result.ownershipPain.score);
               return (
                 <div ref={reliabilityRef} className="scroll-mt-28">
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4">
-                    <SectionLabel>Reliability</SectionLabel>
-                    <span style={themeToStyle(t)}>{tempState(result.ownershipPain.score)}</span>
+                    <SectionLabel>Reliability risk</SectionLabel>
+                    <span style={themeToStyle(t)}>{riskState(result.ownershipPain.score)}</span>
                   </div>
                   {result.ownershipPain.issues?.length > 0 && (
                     <ul className="space-y-3.5">
@@ -693,7 +704,7 @@ export default function AnalysisResults({
               return (
                 <div ref={walletRef} className={`scroll-mt-28 ${result.ownershipPain ? "pt-5 border-t border-line" : ""}`}>
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4">
-                    <SectionLabel>Wallet damage</SectionLabel>
+                    <SectionLabel>Cost to own</SectionLabel>
                     <VerdictBadge verdict={result.worstFinancialDecision.rating} />
                   </div>
                   {result.worstFinancialDecision.reasons?.length > 0 && (
