@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI, { RateLimitError } from "openai";
+import { fixImportStatus, rewordJdm } from "../../_lib/importStatus";
 import { createDailyCap } from "../../_lib/dailyCap";
 import { clientKey } from "../../_lib/clientKey";
 
@@ -201,7 +202,7 @@ Return ONLY valid JSON in this exact structure, no markdown, no extra text:
 Field definitions:
 
 vehicle.colour — exterior colour as listed. Leave empty string if not mentioned.
-vehicle.importStatus — pick ONE: "NZ New" | "JDM Import" | "Grey Import" | "UK Import" | "Australian Import" | "Unknown". Critical NZ context — determines compliance history, odometer reliability, parts availability, and value. NZ New cars have full compliance history; JDM/grey imports carry odometer fraud risk and may have unknown history.
+vehicle.importStatus — pick ONE: "NZ New" | "JDM Import" | "Grey Import" | "UK Import" | "Australian Import" | "Unknown". "JDM Import" is ONLY for a Japanese-brand car built for the Japanese market (Toyota, Nissan, Honda, Mazda, Subaru, Mitsubishi, Suzuki, Daihatsu, Lexus, Isuzu); any other make that came in used from Japan (e.g. a BMW, Mercedes, VW or Volvo) is "Grey Import", never "JDM Import". Critical NZ context — determines compliance history, odometer reliability, parts availability, and value. NZ New cars have full compliance history; JDM/grey imports carry odometer fraud risk and may have unknown history.
 vehicle.location — city or region (e.g. "Auckland", "Wellington", "Canterbury"). Leave empty if not mentioned.
 
 label — pick EXACTLY ONE of these exact strings, never invent a new one: "Hidden Gem" | "Future Classic" | "Premium Asking Price" | "Cheap Thrill" | "Money Pit" | "Peak Daily Driver" | "Overrated" | "Underrated". If none fits perfectly, choose the closest — do NOT make up a label like "Classic Aussie Icon".
@@ -742,6 +743,16 @@ export async function POST(req: NextRequest) {
 
     let result = JSON.parse(raw);
     console.log("modPotential:", JSON.stringify(result.modPotential ?? null));
+
+    if (result.vehicle) {
+      const status = fixImportStatus(String(result.vehicle.importStatus ?? ""), String(result.vehicle.make ?? ""));
+      if (status !== result.vehicle.importStatus) {
+        console.log(`Import status "${result.vehicle.importStatus}" doesn't fit a ${result.vehicle.make}, using "${status}"`);
+        result.vehicle.importStatus = status;
+        // The written parts say "JDM import" too; the prompt can't stop it
+        result = rewordJdm(result);
+      }
+    }
 
     const label = normalizeLabel(result);
     if (label !== result.label) {
