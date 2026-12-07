@@ -93,6 +93,14 @@ export default function Masthead({ active }: { active?: "analyse" | "garage" }) 
                   <p className="text-xs text-ink-faint leading-relaxed">
                     Same verdict, savage delivery. Stays on for every check until you turn it off.
                   </p>
+                  <div className="h-px bg-line" />
+                  <Link
+                    href="/share"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center justify-between min-h-11 font-display text-sm font-semibold text-ink hover:text-glow-300 transition-colors"
+                  >
+                    Share from Trade Me <span className="text-glow-400" aria-hidden="true">→</span>
+                  </Link>
                 </div>
               </>
             )}

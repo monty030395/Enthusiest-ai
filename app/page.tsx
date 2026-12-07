@@ -15,6 +15,7 @@ import Masthead from "./_components/Masthead";
 import ListingHowTo from "./_components/ListingHowTo";
 import AnalysisResults from "./_components/AnalysisResults";
 import FeedbackPrompt from "./_components/FeedbackPrompt";
+import ShareSetupCard from "./_components/ShareSetupCard";
 
 export default function Home() {
   const [inputMode, setInputMode] = useState<"text" | "images">("text");
@@ -291,6 +292,9 @@ export default function Home() {
           </p>
         </div>
 
+        {/* Phones only: share straight from Trade Me instead of pasting */}
+        <ShareSetupCard variant="top" />
+
         {/* Input card — first thing under the headline so Start is on the
             first phone screen; the how-to folds away below it */}
         <div className="rounded-xl bg-dial/60 ring-1 ring-line overflow-hidden">
@@ -454,6 +458,8 @@ export default function Home() {
             <AnalysisResults analysis={result} />
 
             <FeedbackPrompt analysis={result} />
+
+            <ShareSetupCard variant="after" />
 
             <p className="font-mono text-xs text-ink-faint text-center">
               Saved to your <Link href="/garage" className="text-glow-400 hover:text-glow-300 transition-colors">Garage</Link> — on this device only.

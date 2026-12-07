@@ -36,6 +36,17 @@ export const metadata: Metadata = {
   title: "Motormind — NZ Car Buying Copilot",
   description: "AI-powered enthusiast analysis for NZ car listings. Paste the listing text or upload screenshots.",
   manifest: "/manifest.json",
+  icons: {
+    apple: "/apple-touch-icon.png",
+  },
+  // iPhone "Add to Home Screen" reads these, not the manifest
+  appleWebApp: {
+    capable: true,
+    title: "Motormind",
+    // "black", not translucent: translucent slides the sticky masthead
+    // under the notch
+    statusBarStyle: "black",
+  },
 };
 
 export const viewport: Viewport = {
@@ -52,6 +63,16 @@ export default function RootLayout({
       lang="en"
       className={`${chakra.variable} ${saira.variable} ${shareTech.variable} h-full antialiased`}
     >
+      <head>
+        {/* Android Chrome's install offer can fire before React loads; park
+            it so the share card's Install button can still use it */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__mmInstallPrompt=e;});",
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         <PwaInit />
         {children}
