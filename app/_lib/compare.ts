@@ -45,7 +45,7 @@ type CompareRowDef = {
 // 2), so a single step there is noise, not a finding. This margin applies
 // only to that row type — applying it to every row previously muted real
 // differences in counts (Red Flags) and ordinal tiers (Enthusiast Tax,
-// Wallet Damage, Regret Risk).
+// Cost to own, Regret Risk).
 const SCORE_ROW_MARGIN = 2;
 
 const ROW_DEFS: CompareRowDef[] = [
@@ -87,7 +87,8 @@ const ROW_DEFS: CompareRowDef[] = [
     margin: SCORE_ROW_MARGIN,
   },
   {
-    label: "Wallet Damage",
+    // Same name as the results page's Cost to own gauge (renamed from Wallet Damage, #80)
+    label: "Cost to own",
     display: (a) => a.worstFinancialDecision?.rating ?? DASH,
     comparable: (a) => WALLET_RANK[a.worstFinancialDecision?.rating] ?? null,
     direction: "lower",
