@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI, { RateLimitError } from "openai";
 import { fixImportStatus, rewordJdm } from "../../_lib/importStatus";
+import { addBuyerQuestions } from "../../_lib/buyerQuestions";
 import { createDailyCap } from "../../_lib/dailyCap";
 import { clientKey } from "../../_lib/clientKey";
 
@@ -831,6 +832,13 @@ export async function POST(req: NextRequest) {
         console.error("Roast rewrite failed, returning serious-mode result:", roastErr);
       }
     }
+
+    // After the roast rewrite, so these stay word for word
+    result.questionsToAsk = addBuyerQuestions({
+      questions: Array.isArray(result.questionsToAsk) ? result.questionsToAsk.map(String) : [],
+      listingText: pastedText ?? "",
+      label: String(result.label ?? ""),
+    });
 
     if (capOn) dailyCap.record(who, wantsRoast);
     return NextResponse.json(result);
