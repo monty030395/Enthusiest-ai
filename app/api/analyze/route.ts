@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI, { RateLimitError } from "openai";
+import { createDailyCap } from "../../_lib/dailyCap";
+import { clientKey } from "../../_lib/clientKey";
 
 // A single facts call measures ~20s at max_tokens 8000 (prompt has grown
 // past the original ~7.2k-token estimate — see ROADMAP.md). The org is
@@ -647,6 +649,14 @@ function fillStreetCred(original: Record<string, any>, fill: Record<string, any>
 
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+// Per person, per NZ day. Only on Vercel, so local runs (reel recording,
+// testing) aren't capped. Both numbers can be changed with env vars without
+// a code change.
+const DAILY_CHECKS = Number(process.env.DAILY_CHECK_LIMIT) || 5;
+const DAILY_ROASTS = Number(process.env.DAILY_ROAST_LIMIT) || 2;
+const dailyCap = createDailyCap({ checks: DAILY_CHECKS, roasts: DAILY_ROASTS });
+const capOn = Boolean(process.env.VERCEL);
+
 export async function POST(req: NextRequest) {
   const startedAt = Date.now();
   const apiKey = process.env.OPENAI_API_KEY;
@@ -664,6 +674,23 @@ export async function POST(req: NextRequest) {
   const client = new OpenAI({ apiKey, maxRetries: 3 });
   const body = await req.json();
   const { images, pastedText, roast } = body as { images?: string[]; pastedText?: string; roast?: boolean };
+
+  const who = clientKey(req);
+  const wantsRoast = roast === true;
+  if (capOn) {
+    const allowed = dailyCap.check(who, wantsRoast);
+    if (!allowed.ok) {
+      return NextResponse.json(
+        {
+          error:
+            allowed.reason === "roasts"
+              ? `That's your ${DAILY_ROASTS} roasts for today. Turn Roast Mode off in the menu to keep checking, or come back after midnight.`
+              : `That's your ${DAILY_CHECKS} checks for today. They reset at midnight, so come back tomorrow.`,
+        },
+        { status: 429 }
+      );
+    }
+  }
 
   type ContentPart =
     | { type: "text"; text: string }
@@ -794,6 +821,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    if (capOn) dailyCap.record(who, wantsRoast);
     return NextResponse.json(result);
   } catch (err) {
     console.error("OpenAI error:", err);

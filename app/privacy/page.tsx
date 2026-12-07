@@ -97,6 +97,29 @@ export default function PrivacyPage() {
             . We do not send any personal information to OpenAI — only the listing content you provide.
             Feedback text is processed as described under Feedback.
           </p>
+          <p className="text-ink-muted text-sm leading-relaxed">
+            When you give us a Trade Me or Facebook Marketplace link, we send that link to{" "}
+            <a
+              href="https://apify.com/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink underline underline-offset-2 decoration-glow-500/50 hover:decoration-glow-400 transition-colors"
+            >
+              Apify
+            </a>
+            , a web-data service, to fetch the public listing. Only the link is sent.
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-glow-400">Usage limits</h2>
+          <div className="h-px bg-line" />
+          <p className="text-ink-muted text-sm leading-relaxed">
+            To keep Motormind running for everyone, there&apos;s a daily limit on checks, and a short-term limit on
+            sharing and feedback. To count these we turn your IP address into a scrambled code that can&apos;t be
+            turned back into the address. The code is held in the server&apos;s memory only, never written to
+            storage or logs, and is gone whenever the server restarts.
+          </p>
         </section>
 
         <section className="space-y-3">
