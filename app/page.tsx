@@ -7,6 +7,7 @@ import { compressImage } from "./_lib/images";
 import { saveCheck } from "./_lib/garage";
 import { takeSharedListing } from "./_lib/sharedListing";
 import { isRoastMode } from "./_lib/roastMode";
+import { rememberSource, visitSource } from "./_lib/visitSource";
 import { extractTradeMeUrl } from "./_lib/trademe";
 import { extractFacebookUrl, FACEBOOK_HINT } from "./_lib/facebook";
 import { V_RED } from "./_components/badges";
@@ -82,6 +83,8 @@ export default function Home() {
       }, 550);
     }
   }
+
+  useEffect(() => rememberSource(), []);
 
   // A share lands in sessionStorage, which doesn't exist during SSR, so it
   // can only be picked up after mount. It's read once and consumed, so it
@@ -201,8 +204,8 @@ export default function Home() {
     setLoading(true);
     try {
       const body = inputMode === "text"
-        ? { pastedText: textOverride ?? pastedText, roast: isRoastMode() }
-        : { images: images.map((i) => i.dataUrl), roast: isRoastMode() };
+        ? { pastedText: textOverride ?? pastedText, roast: isRoastMode(), source: visitSource() }
+        : { images: images.map((i) => i.dataUrl), roast: isRoastMode(), source: visitSource() };
 
       const res = await fetch("/api/analyze", {
         method: "POST",

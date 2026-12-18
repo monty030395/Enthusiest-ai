@@ -24,8 +24,9 @@ export default function PrivacyPage() {
           <h2 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-glow-400">Data we collect</h2>
           <div className="h-px bg-line" />
           <p className="text-ink-muted text-sm leading-relaxed">
-            Motormind doesn&apos;t need an account, login or any identifying information. We collect two
-            things, neither linked to you: optional feedback you choose to send, and anonymous visit counts.
+            Motormind doesn&apos;t need an account, login or any identifying information. We collect three
+            things, none linked to you: optional feedback you choose to send, anonymous visit counts, and a count
+            of finished checks.
           </p>
         </section>
 
@@ -128,6 +129,13 @@ export default function PrivacyPage() {
           <p className="text-ink-muted text-sm leading-relaxed">
             Motormind doesn&apos;t use cookies or tracking. We count visits anonymously with Vercel Web
             Analytics, which records page views and which site sent you, without cookies or personal data.
+          </p>
+          <p className="text-ink-muted text-sm leading-relaxed">
+            We also count how many checks are finished each day, and whether the person came through our
+            Instagram, TikTok or YouTube link. If you did, your browser remembers which one until you close the
+            tab (in session storage, not a cookie) and sends it along with your check. Each count holds
+            only that link and when the check finished — not the listing, the result, your IP address or anything
+            that identifies you. Counts are deleted automatically after 90 days.
           </p>
         </section>
 
