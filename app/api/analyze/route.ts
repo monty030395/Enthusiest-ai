@@ -1,9 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import OpenAI, { RateLimitError } from "openai";
 import { fixImportStatus, rewordJdm } from "../../_lib/importStatus";
 import { addBuyerQuestions } from "../../_lib/buyerQuestions";
 import { createDailyCap } from "../../_lib/dailyCap";
 import { clientKey } from "../../_lib/clientKey";
+import { parseSource } from "../../_lib/checkStats";
+import { recordCheck } from "../../_lib/checkStore";
 
 // A single facts call measures ~20s at max_tokens 8000 (prompt has grown
 // past the original ~7.2k-token estimate — see ROADMAP.md). The org is
@@ -675,7 +677,12 @@ export async function POST(req: NextRequest) {
   // against the shared 30k-tokens/minute ceiling.
   const client = new OpenAI({ apiKey, maxRetries: 3 });
   const body = await req.json();
-  const { images, pastedText, roast } = body as { images?: string[]; pastedText?: string; roast?: boolean };
+  const { images, pastedText, roast, source } = body as {
+    images?: string[];
+    pastedText?: string;
+    roast?: boolean;
+    source?: unknown;
+  };
 
   const who = clientKey(req);
   const wantsRoast = roast === true;
@@ -840,7 +847,11 @@ export async function POST(req: NextRequest) {
       label: String(result.label ?? ""),
     });
 
-    if (capOn) dailyCap.record(who, wantsRoast);
+    if (capOn) {
+      dailyCap.record(who, wantsRoast);
+      // Once the result is on its way, so a slow store never holds it up
+      after(() => recordCheck(parseSource(source)));
+    }
     return NextResponse.json(result);
   } catch (err) {
     console.error("OpenAI error:", err);
