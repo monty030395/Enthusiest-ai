@@ -2,7 +2,9 @@ import { after, NextRequest, NextResponse } from "next/server";
 import OpenAI, { RateLimitError } from "openai";
 import { fixImportStatus, rewordJdm } from "../../_lib/importStatus";
 import { addBuyerQuestions } from "../../_lib/buyerQuestions";
-import { createDailyCap } from "../../_lib/dailyCap";
+import { fixMileage } from "../../_lib/mileage";
+import { fixPriceLabel, SUSPICIOUSLY_CHEAP } from "../../_lib/priceLabel";
+import { createDailyCap, nzDay } from "../../_lib/dailyCap";
 import { clientKey } from "../../_lib/clientKey";
 import { parseSource } from "../../_lib/checkStats";
 import { recordCheck } from "../../_lib/checkStore";
@@ -249,7 +251,7 @@ ownerVibe.reasoning — one sentence explaining which specific signals drove the
 
 specSignificance — list what makes THIS specific example's spec noteworthy (manual, LSD, specific engine, rare colour, factory options, suspension package, facelift/prefacelift). Leave empty array if nothing stands out.
 
-priceVerdict.assessment — one of: "Fair" | "Overpriced" | "Underpriced" | "Premium Justified" | "Paying the Premium" | "No Price Listed". Use "No Price Listed" whenever the listing contains no asking price — never guess a verdict for a price you weren't given.
+priceVerdict.assessment — one of: "Fair" | "Overpriced" | "Underpriced" | "Premium Justified" | "Paying the Premium" | "Suspiciously Cheap" | "No Price Listed". Judge the asking price against what the car is worth, not whether the car is a good buy: "Overpriced" ONLY when the asking price is above fair value. A price so far below market that it suggests a scam or hidden fault is "Suspiciously Cheap", never "Overpriced" or "Underpriced". Use "No Price Listed" whenever the listing contains no asking price — never guess a verdict for a price you weren't given.
 priceVerdict.reason — the WHY behind the price. Not just market average — is it paying the premium? rare spec premium? high-risk mileage discount? neglected pricing? If no price is listed, say plainly that value can't be judged without one, and state what a fair NZD range for this car/spec/condition would be instead.
 
 enthusiastTax.level — pick ONE: "None" | "Mild" | "Moderate" | "High" | "Extreme"
@@ -300,7 +302,7 @@ redFlags[].confidence — "confirmed" for anything evidenced by the listing itse
 
 If redFlags is non-empty, the enthusiastTake field MUST directly acknowledge the flags rather than ignoring them.
 
-When you raise an odometer-verification flag, the rest of the analysis must stay consistent with it: priceVerdict, classicPotential and investmentScore must treat the mileage as UNVERIFIED (do not award a premium or high score for low km you've just flagged), and questionsToAsk MUST include obtaining the Japanese auction sheet / independent odometer verification.
+When you raise an odometer-verification flag, the rest of the analysis must stay consistent with it: priceVerdict, classicPotential and investmentScore must treat the mileage as UNVERIFIED (do not award a premium or high score for low km you've just flagged), and questionsToAsk MUST include obtaining proof of the kms (the Japanese auction sheet for an import, service records or old WOF sheets for an NZ-new car).
 
 questionsToAsk — specific, model-relevant questions to ask the seller. Not generic. Reference known failure points for this exact model and mileage.
 
@@ -348,10 +350,15 @@ alternatives[].whySuited — one sentence on why this suits someone considering 
 alternatives[].howDiffers — one sentence on how it differs in character or ownership experience.
 alternatives[].priceRange — approximate NZD price range for a good example (e.g. "$8,000–$14,000").`;
 
-export function buildSystemPrompt(): string {
+// The model has no clock and assumes a year from its training data, which
+// throws off km-per-year and expiry dates, so it's told the date (NZ,
+// YYYY-MM-DD). Last, so the long fixed part of the prompt stays cacheable.
+export function buildSystemPrompt(today: string): string {
   return `${SYSTEM_PROMPT_HEAD}
 ${VOICE_SERIOUS}
-${SYSTEM_PROMPT_TAIL}`;
+${SYSTEM_PROMPT_TAIL}
+
+Today's date is ${today}. The current year is ${today.slice(0, 4)}: use it for every age, km-per-year and expiry check.`;
 }
 
 // --- Roast Mode ---------------------------------------------------------
@@ -436,6 +443,7 @@ function normalizeLabel(a: Record<string, any>): string {
   const byWords = LABEL_WORDS.find(([, re]) => re.test(label))?.[0];
   if (byWords) return byWords;
   const price = a.priceVerdict?.assessment;
+  if (price === SUSPICIOUSLY_CHEAP) return "Money Pit";
   if (price === "Overpriced" || price === "Paying the Premium") return "Premium Asking Price";
   if (price === "Underpriced") return "Hidden Gem";
   if ((a.ownershipPain?.score ?? 0) >= 7) return "Money Pit";
@@ -734,11 +742,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const today = nzDay(startedAt);
+
   try {
     const response = await client.chat.completions.create({
       model: "gpt-4o",
       messages: [
-        { role: "system", content: buildSystemPrompt() },
+        { role: "system", content: buildSystemPrompt(today) },
         { role: "user", content },
       ],
       response_format: { type: "json_object" },
@@ -759,6 +769,17 @@ export async function POST(req: NextRequest) {
         result.vehicle.importStatus = status;
         // The written parts say "JDM import" too; the prompt can't stop it
         result = rewordJdm(result);
+      }
+    }
+
+    // Both before the roast rewrite: it words the reason and flags its own way
+    result = fixMileage(result, Number(today.slice(0, 4)));
+    if (result.priceVerdict) {
+      const { assessment, reason } = result.priceVerdict;
+      const fixed = fixPriceLabel(String(assessment ?? ""), String(reason ?? ""));
+      if (fixed !== assessment) {
+        console.log(`Price label "${assessment}" doesn't fit its reason, using "${fixed}"`);
+        result.priceVerdict.assessment = fixed;
       }
     }
 
