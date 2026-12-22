@@ -24,7 +24,7 @@ export const VERDICT_THEME_MAP: Record<string, VerdictTheme> = {
   "Money Pit": V_RED,
   // Price assessment
   "Fair": V_GREEN, "Underpriced": V_GREEN, "Premium Justified": V_GREEN,
-  "Overpriced": V_RED, "Paying the Premium": V_AMBER,
+  "Overpriced": V_RED, "Suspiciously Cheap": V_RED, "Paying the Premium": V_AMBER,
   // Enthusiast tax level
   "None": V_BLUE, "Mild": V_AMBER, "Moderate": V_AMBER,
   "High": V_RED, "Extreme": V_RED,

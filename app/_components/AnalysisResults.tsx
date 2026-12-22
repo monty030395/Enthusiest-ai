@@ -51,6 +51,7 @@ const TRIP_READOUT: Record<string, string> = {
   "Fair": "Fair price",
   "Premium Justified": "Fair premium",
   "Paying the Premium": "Premium price",
+  "Suspiciously Cheap": "Too cheap?",
 };
 
 function tripReadout(assessment: string | undefined): string | null {
