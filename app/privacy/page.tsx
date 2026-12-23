@@ -26,7 +26,7 @@ export default function PrivacyPage() {
           <p className="text-ink-muted text-sm leading-relaxed">
             Motormind doesn&apos;t need an account, login or any identifying information. We collect three
             things, none linked to you: optional feedback you choose to send, anonymous visit counts, and a count
-            of finished checks.
+            of checks that finished or failed.
           </p>
         </section>
 
@@ -131,10 +131,10 @@ export default function PrivacyPage() {
             Analytics, which records page views and which site sent you, without cookies or personal data.
           </p>
           <p className="text-ink-muted text-sm leading-relaxed">
-            We also count how many checks are finished each day, and whether the person came through our
-            Instagram, TikTok or YouTube link. If you did, your browser remembers which one until you close the
-            tab (in session storage, not a cookie) and sends it along with your check. Each count holds
-            only that link and when the check finished — not the listing, the result, your IP address or anything
+            We also count how many checks finish or fail each day, how many Trade Me and Facebook links we
+            couldn&apos;t open, and whether the person came through our Instagram, TikTok or YouTube link. If you did, your browser remembers which one until you close the
+            tab (in session storage, not a cookie) and sends it along with your check or listing link. Each count
+            holds only that, what finished or failed, and when — not the listing, the result, your IP address or anything
             that identifies you. Counts are deleted automatically after 90 days.
           </p>
         </section>

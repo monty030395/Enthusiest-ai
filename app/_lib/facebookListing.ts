@@ -130,6 +130,8 @@ export async function fetchFacebookListing(
           // the analysis actually reads
           includeListingDetails: true,
         }),
+        // Apify normally answers by its own timeout; this is for when it doesn't
+        signal: AbortSignal.timeout((timeoutSecs + 5) * 1000),
       }
     );
     if (!res.ok) {

@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { tradeMeListingId } from "../../_lib/trademe";
 import { extractFacebookUrl } from "../../_lib/facebook";
 import { fetchFacebookListing } from "../../_lib/facebookListing";
+import { parseSource, type Failure } from "../../_lib/checkStats";
+import { recordFailure } from "../../_lib/checkStore";
 
 // The Trade Me Android app won't let you copy a listing's description, so
 // without this the share sheet hands us a bare link and the user is left
@@ -75,29 +77,33 @@ function listingToText(record: ListingRecord): string | undefined {
 }
 
 export async function POST(req: NextRequest) {
-  const token = process.env.APIFY_TOKEN;
-  if (!token) {
-    // The UI falls back to asking for the description when this happens
-    return NextResponse.json(
-      { error: "Listing fetch isn't set up on this deployment yet." },
-      { status: 503 }
-    );
-  }
-
   let url: unknown;
+  let source: unknown;
   try {
-    ({ url } = await req.json());
+    ({ url, source } = await req.json());
   } catch {
     return NextResponse.json({ error: "Couldn't read that request." }, { status: 400 });
   }
 
+  // Only on Vercel, like the finished-check count, and only for links that
+  // look like a listing, so junk requests don't count as failures
+  const fail = (site: Exclude<Failure, "check">, status: number, error: string) => {
+    if (process.env.VERCEL) after(() => recordFailure(site, parseSource(source)));
+    return NextResponse.json({ error }, { status });
+  };
+
+  const token = process.env.APIFY_TOKEN;
+  // The UI falls back to asking for the description when this happens
+  const notSetUp = "Listing fetch isn't set up on this deployment yet.";
+
   // Facebook Marketplace shares through the same endpoint, so the WAF
   // rate-limit rule on /api/listing covers it too
   if (typeof url === "string" && extractFacebookUrl(url) === url.trim()) {
+    if (!token) return fail("facebook", 503, notSetUp);
     const result = await fetchFacebookListing(url.trim(), token, FACEBOOK_APIFY_TIMEOUT_SECS);
     return result.ok
       ? NextResponse.json({ text: result.text })
-      : NextResponse.json({ error: result.error }, { status: result.status });
+      : fail("facebook", result.status, result.error);
   }
 
   // Only ever send the actor a canonical listing URL we built ourselves, so
@@ -106,6 +112,7 @@ export async function POST(req: NextRequest) {
   if (!id) {
     return NextResponse.json({ error: "That doesn't look like a Trade Me listing link." }, { status: 400 });
   }
+  if (!token) return fail("trademe", 503, notSetUp);
 
   const actor = process.env.APIFY_TRADEME_ACTOR || DEFAULT_ACTOR;
   try {
@@ -123,11 +130,13 @@ export async function POST(req: NextRequest) {
           descriptionMaxLength: 0,
           maxResults: 1,
         }),
+        // Apify normally answers by its own timeout; this is for when it doesn't
+        signal: AbortSignal.timeout((APIFY_TIMEOUT_SECS + 5) * 1000),
       }
     );
     if (!res.ok) {
       console.error("Apify listing fetch failed:", res.status, await res.text().catch(() => ""));
-      return NextResponse.json({ error: "Couldn't pull that listing from Trade Me." }, { status: 502 });
+      return fail("trademe", 502, "Couldn't pull that listing from Trade Me.");
     }
 
     const items: unknown = await res.json();
@@ -135,11 +144,11 @@ export async function POST(req: NextRequest) {
     const text = record && typeof record === "object" ? listingToText(record) : undefined;
     if (!text) {
       console.error("Apify listing fetch returned no description for listing", id);
-      return NextResponse.json({ error: "Couldn't find a description on that listing." }, { status: 502 });
+      return fail("trademe", 502, "Couldn't find a description on that listing.");
     }
     return NextResponse.json({ text });
   } catch (err) {
     console.error("Apify listing fetch error:", err);
-    return NextResponse.json({ error: "Couldn't pull that listing from Trade Me." }, { status: 502 });
+    return fail("trademe", 502, "Couldn't pull that listing from Trade Me.");
   }
 }

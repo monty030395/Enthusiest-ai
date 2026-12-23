@@ -3,9 +3,13 @@ import assert from "node:assert/strict";
 import {
   checkPathname,
   collectPages,
+  FAILURES_SINCE,
+  failurePathname,
   parseRange,
   parseSource,
   sourceFromPath,
+  tallyDay,
+  tallyFailures,
   tallyPathnames,
 } from "../app/_lib/checkStats.ts";
 import { nzDay } from "../app/_lib/dailyCap.ts";
@@ -43,6 +47,29 @@ test("tallyPathnames counts by tag and ignores anything unexpected", () => {
     ]),
     { ig: 3, tt: 0, yt: 1, none: 1 }
   );
+});
+
+test("failures are counted by what failed and by tag, and never as finished checks", () => {
+  const names = [
+    checkPathname("2026-12-24", "ig", "aaaaaa"),
+    failurePathname("2026-12-24", "check", "ig", "bbbbbb"),
+    failurePathname("2026-12-24", "trademe", "none", "cccccc"),
+    failurePathname("2026-12-24", "trademe", "none", "dddddd"),
+    failurePathname("2026-12-24", "facebook", "tt", "eeeeee"),
+    "checks/2026-12-24/failed_other_ig-ffffff",
+  ];
+  const none = { ig: 0, tt: 0, yt: 0, none: 0 };
+  assert.deepEqual(tallyPathnames(names), { ...none, ig: 1 });
+  assert.deepEqual(tallyFailures(names), {
+    check: { ...none, ig: 1 },
+    trademe: { ...none, none: 2 },
+    facebook: { ...none, tt: 1 },
+  });
+});
+
+test("days before failures were counted leave them out rather than say zero", () => {
+  assert.equal("failed" in tallyDay("2026-12-22", []), false);
+  assert.equal("failed" in tallyDay(FAILURES_SINCE, []), true);
 });
 
 test("parseRange lists every day, both ends included", () => {
