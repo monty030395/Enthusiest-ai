@@ -57,7 +57,7 @@ export default function Home() {
       const res = await fetch("/api/listing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url, source: visitSource() }),
       });
       if (res.ok) text = ((await res.json()) as { text?: string }).text;
       // The Vercel WAF rate-limit rule on /api/listing answers 429 before

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bearerMatches } from "../../_lib/bearer";
-import { MAX_RANGE_DAYS, parseRange, tallyPathnames } from "../../_lib/checkStats";
+import { MAX_RANGE_DAYS, parseRange, tallyDay } from "../../_lib/checkStats";
 import { listCheckPathnames } from "../../_lib/checkStore";
 
-// Finished checks per NZ day and bio link, for the weekly reel review.
+// Finished checks and failures per NZ day and bio link, for the weekly reel review.
 // Refuses outright unless STATS_TOKEN is set and matches — a missing env var
 // never leaves this open.
 export async function GET(req: NextRequest) {
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const entries = await Promise.all(
-      range.days.map(async (day) => [day, tallyPathnames(await listCheckPathnames(day))] as const)
+      range.days.map(async (day) => [day, tallyDay(day, await listCheckPathnames(day))] as const)
     );
     return NextResponse.json({ days: Object.fromEntries(entries) });
   } catch (err) {

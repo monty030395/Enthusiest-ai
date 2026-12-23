@@ -7,7 +7,7 @@ import { fixPriceLabel, SUSPICIOUSLY_CHEAP } from "../../_lib/priceLabel";
 import { createDailyCap, nzDay } from "../../_lib/dailyCap";
 import { clientKey } from "../../_lib/clientKey";
 import { parseSource } from "../../_lib/checkStats";
-import { recordCheck } from "../../_lib/checkStore";
+import { recordCheck, recordFailure } from "../../_lib/checkStore";
 
 // A single facts call measures ~20s at max_tokens 8000 (prompt has grown
 // past the original ~7.2k-token estimate — see ROADMAP.md). The org is
@@ -20,6 +20,9 @@ import { recordCheck } from "../../_lib/checkStore";
 // call — see buildRoastRewritePrompt. 90s covers the facts call plus the
 // roast rewrite plus headroom for one retry-and-reattempt on either.
 export const maxDuration = 90;
+// Give up on the facts call before Vercel kills the request, so a check that
+// hangs still gets a proper error and is counted as failed
+const FACTS_TIMEOUT_MS = 82_000;
 
 // SYSTEM_PROMPT_HEAD, SYSTEM_PROMPT_TAIL and VOICE_SERIOUS are exported for
 // ad-hoc verification scripts only (run via `node`, then deleted, per this
@@ -754,7 +757,7 @@ export async function POST(req: NextRequest) {
       response_format: { type: "json_object" },
       temperature: 0.3,
       max_tokens: 8000,
-    });
+    }, { signal: AbortSignal.timeout(FACTS_TIMEOUT_MS) });
 
     const raw = response.choices[0].message.content;
     if (!raw) throw new Error("Empty response from OpenAI");
@@ -876,6 +879,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result);
   } catch (err) {
     console.error("OpenAI error:", err);
+    if (capOn) after(() => recordFailure("check", parseSource(source)));
     // The SDK already retried this on our behalf — if we're still here, the
     // shared rate limit was genuinely exhausted, not a config problem. Say
     // that plainly instead of sending someone to check an API key that's
