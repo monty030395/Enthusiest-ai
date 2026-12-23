@@ -45,7 +45,7 @@ function platformSnapshot(): Platform {
   return (platformCache ??= currentPlatform());
 }
 
-export default function ShareSetupCard({ variant }: { variant: "top" | "after" }) {
+export default function ShareSetupCard({ variant }: { variant: "home" | "after" }) {
   const dismissed = useSyncExternalStore(subscribe, isDismissed, () => true);
   const platform = useSyncExternalStore(() => () => {}, platformSnapshot, () => null);
   const install = useInstallState();
@@ -77,9 +77,9 @@ export default function ShareSetupCard({ variant }: { variant: "top" | "after" }
       <ActionLink href={android ? "/share#android" : "/share#iphone"}>{android ? "Show me how" : "Set it up"}</ActionLink>
     );
 
-  // Above the input it's one compact row, so Start stays on the first
-  // phone screen; after a result there's room to explain
-  if (variant === "top") {
+  // On the front page it's one compact row; after a result there's room
+  // to explain
+  if (variant === "home") {
     return (
       <Shell onDismiss={dismiss} compact>
         <p className="text-sm text-ink-muted leading-snug">

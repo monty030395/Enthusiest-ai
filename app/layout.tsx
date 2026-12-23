@@ -31,10 +31,22 @@ const siteUrl = process.env.VERCEL_ENV === "production"
     ? `https://${process.env.VERCEL_URL}`
     : "http://localhost:3000";
 
+const description =
+  "Paste a Trade Me or Facebook car listing. Get the red flags, a price check and what to ask the seller. Free, no sign-up.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Motormind — NZ Car Buying Copilot",
-  description: "AI-powered enthusiast analysis for NZ car listings. Paste the listing text or upload screenshots.",
+  description,
+  // The picture comes from opengraph-image.tsx
+  openGraph: {
+    title: "Is this car worth your money?",
+    description,
+    siteName: "Motormind",
+    locale: "en_NZ",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
   manifest: "/manifest.json",
   icons: {
     apple: "/apple-touch-icon.png",

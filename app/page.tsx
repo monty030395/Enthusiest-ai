@@ -14,6 +14,7 @@ import { V_RED } from "./_components/badges";
 import { Card, CheckProgress, StartButton, Tacho } from "./_components/ui";
 import Masthead from "./_components/Masthead";
 import ListingHowTo from "./_components/ListingHowTo";
+import ExampleResult from "./_components/ExampleResult";
 import AnalysisResults from "./_components/AnalysisResults";
 import FeedbackPrompt from "./_components/FeedbackPrompt";
 import ShareSetupCard from "./_components/ShareSetupCard";
@@ -282,7 +283,7 @@ export default function Home() {
       <main className={`max-w-3xl mx-auto px-5 pb-6 space-y-6 ${collapsed ? "pt-3" : "pt-6"}`}>
 
         {/* Collapsible: Hero + Input */}
-        <div className={`overflow-hidden transition-all duration-500 ease-in-out ${collapsed ? "max-h-0 mb-0 opacity-0 pointer-events-none" : "max-h-[1600px] opacity-100"}`}>
+        <div className={`overflow-hidden transition-all duration-500 ease-in-out ${collapsed ? "max-h-0 mb-0 opacity-0 pointer-events-none" : "max-h-[2400px] opacity-100"}`}>
           <div className="space-y-5">
 
         {/* Hero */}
@@ -291,12 +292,10 @@ export default function Home() {
             Is this car worth your money?
           </h2>
           <p className="mt-3 text-ink-muted text-sm leading-relaxed max-w-md">
-            Paste a Trade Me or Facebook Marketplace link and get a specific, honest enthusiast read — not the generic rubbish you already know.
+            Paste a Trade Me or Facebook Marketplace link. Get the red flags, a price check and what to ask the seller.
           </p>
+          <p className="mt-2 text-ink text-sm font-semibold">Free, no sign-up.</p>
         </div>
-
-        {/* Phones only: share straight from Trade Me instead of pasting */}
-        <ShareSetupCard variant="top" />
 
         {/* Input card — first thing under the headline so Start is on the
             first phone screen; the how-to folds away below it */}
@@ -420,6 +419,13 @@ export default function Home() {
             </div>
           </div>
         </div>
+
+        <ExampleResult />
+
+        {/* Phones only: share straight from Trade Me instead of pasting.
+            Below the example, so nobody is asked to install before they
+            know what they'd get */}
+        <ShareSetupCard variant="home" />
 
         <ListingHowTo />
 
